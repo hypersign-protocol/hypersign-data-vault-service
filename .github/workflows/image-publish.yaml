@@ -83,27 +83,35 @@ jobs:
         GOOGLE_PROJECT_ID: ${{ secrets.GOOGLE_PROJECT_ID }}
       run: |
         python3 - <<'PY'
+        import json
         import os
         from pathlib import Path
 
         manifest = Path('.deploy/deployment.yaml')
         content = manifest.read_text()
+        port = int(os.environ['PORT'])
+        if not 1 <= port <= 65535:
+            raise ValueError('PORT must be between 1 and 65535')
+        image = '/'.join((
+            os.environ['GOOGLE_ARTIFACT_URL'].strip('/'),
+            os.environ['GOOGLE_PROJECT_ID'],
+            os.environ['GOOGLE_ARTIFACT_REPO'],
+            f"vault-service:{os.environ['LATEST_RELEASE_TAG']}",
+        ))
         replacements = {
-            '__LATEST_RELEASE_TAG__': 'LATEST_RELEASE_TAG',
-            '__PORT__': 'PORT',
-            '__HOST__': 'HOST',
-            '__ABSOLUTE_URL__': 'ABSOLUTE_URL',
-            '__DATA_VAULT__': 'DATA_VAULT',
-            '__DB_URL__': 'DB_URL',
-            '__DB_CONFIG__': 'DB_CONFIG',
-            '__LOG_LEVEL__': 'LOG_LEVEL',
-            '__SSL__': 'SSL',
-            '__GOOGLE_ARTIFACT_URL__': 'GOOGLE_ARTIFACT_URL',
-            '__GOOGLE_ARTIFACT_REPO__': 'GOOGLE_ARTIFACT_REPO',
-            '__GOOGLE_PROJECT_ID__': 'GOOGLE_PROJECT_ID',
+            '__IMAGE__': json.dumps(image),
+            '__PORT__': str(port),
+            '__PORT_VALUE__': json.dumps(os.environ['PORT']),
+            '__HOST_YAML__': json.dumps(os.environ['HOST']),
+            '__ABSOLUTE_URL_YAML__': json.dumps(os.environ['ABSOLUTE_URL']),
+            '__DATA_VAULT_YAML__': json.dumps(os.environ['DATA_VAULT']),
+            '__DB_URL_YAML__': json.dumps(os.environ['DB_URL']),
+            '__DB_CONFIG_YAML__': json.dumps(os.environ['DB_CONFIG']),
+            '__LOG_LEVEL_YAML__': json.dumps(os.environ['LOG_LEVEL']),
+            '__SSL_YAML__': json.dumps(os.environ['SSL']),
         }
-        for placeholder, variable in replacements.items():
-            content = content.replace(placeholder, os.environ[variable])
+        for placeholder, value in replacements.items():
+            content = content.replace(placeholder, value)
         manifest.write_text(content)
         PY
 
