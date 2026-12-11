@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
       - name: vault-app
-        image: __GOOGLE_ARTIFACT_URL__/__GOOGLE_PROJECT_ID__/__GOOGLE_ARTIFACT_REPO__/vault-service:__LATEST_RELEASE_TAG__
+        image: __IMAGE__
         resources:
           limits:
             memory: "1Gi"
@@ -33,21 +33,21 @@ spec:
         #   periodSeconds: 10
         env:
         - name: HOST
-          value: __HOST__
+          value: __HOST_YAML__
         - name: SSL
-          value: "__SSL__"
+          value: __SSL_YAML__
         - name: ABSOLUTE_URL
-          value: __ABSOLUTE_URL__
+          value: __ABSOLUTE_URL_YAML__
         - name: DATA_VAULT
-          value: __DATA_VAULT__
+          value: __DATA_VAULT_YAML__
         - name: DB_URL
-          value: "__DB_URL__"
+          value: __DB_URL_YAML__
         - name: DB_CONFIG
-          value: "__DB_CONFIG__"
+          value: __DB_CONFIG_YAML__
         - name: PORT
-          value: "__PORT__"
+          value: __PORT_VALUE__
         - name: LOG_LEVEL
-          value: "__LOG_LEVEL__"
+          value: __LOG_LEVEL_YAML__
         volumeMounts:
         - name: mongo
           mountPath: "/data"
